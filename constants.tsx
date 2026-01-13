@@ -52,6 +52,16 @@ export const TECH_STACK: TechItem[] = [
 
 export const PROJECTS: Project[] = [
   {
+    id: 'bhcpf-monitoring',
+    title: 'Abia State BHCPF Monitoring',
+    description: 'An interactive real-time monitoring dashboard for the Basic Health Care Provision Fund, visualizing facility quality metrics across 17 LGAs.',
+    category: 'Power BI / Excel',
+    tags: ['Data Visualization', 'Monitoring', 'Public Health'],
+    githubUrl: GITHUB_BASE,
+    demoUrl: '#',
+    image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=800'
+  },
+  {
     id: '1',
     title: 'Supply Chain Automation',
     description: 'End-to-end Python script that automates inventory level forecasting and triggers email alerts based on demand spikes.',

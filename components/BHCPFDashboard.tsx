@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   PieChart, Pie, Cell, Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Legend
 } from 'recharts';
-import { X, Activity, Users, Home, Wrench } from 'lucide-react';
+import { X, Activity, Users, Home, Wrench, Sparkles, BrainCircuit, Loader2 } from 'lucide-react';
+import { GoogleGenAI } from '@google/genai';
 
 const facilityData = [
   { name: 'Umuahia Gen.', score: 85, hr: 80, infra: 90, equip: 85 },
@@ -33,6 +34,31 @@ interface BHCPFDashboardProps {
 }
 
 const BHCPFDashboard: React.FC<BHCPFDashboardProps> = ({ onClose }) => {
+  const [aiInsight, setAiInsight] = useState<string | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const generateAIInsight = async () => {
+    setIsGenerating(true);
+    try {
+      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+      const response = await ai.models.generateContent({
+        model: 'gemini-3-flash-preview',
+        contents: `Act as a senior Health Data Consultant. Analyze the following Abia State BHCPF monitoring data: ${JSON.stringify(facilityData)}. 
+        Provide a concise, professional summary including:
+        1. A brief status overview.
+        2. Identification of the highest and lowest performers.
+        3. Three actionable strategic recommendations for the Ministry of Health.
+        Keep the tone executive and data-driven.`,
+      });
+      setAiInsight(response.text || "Unable to generate insights at this time.");
+    } catch (error) {
+      console.error("AI Insight Error:", error);
+      setAiInsight("Error: Ensure your API_KEY is correctly set in the environment variables.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 md:p-8 bg-zinc-900/95 backdrop-blur-md overflow-y-auto">
       <div className="relative w-full max-w-6xl bg-white rounded-[2.5rem] shadow-2xl overflow-hidden h-[90vh] flex flex-col">
@@ -43,20 +69,58 @@ const BHCPFDashboard: React.FC<BHCPFDashboardProps> = ({ onClose }) => {
               <Activity className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-xl md:text-2xl font-bold text-zinc-900 tracking-tight">ABIA STATE BHCPF MONITORING</h2>
+              <h2 className="text-xl md:text-2xl font-bold text-zinc-900 tracking-tight uppercase">Abia State BHCPF Monitoring</h2>
               <p className="text-xs md:text-sm text-zinc-500 font-medium">Supportive Supervision Real-time Analytics</p>
             </div>
           </div>
-          <button 
-            onClick={onClose}
-            className="p-3 bg-zinc-100 text-zinc-500 rounded-full hover:bg-zinc-200 hover:text-zinc-900 transition-all"
-          >
-            <X className="w-6 h-6" />
-          </button>
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={generateAIInsight}
+              disabled={isGenerating}
+              className="hidden md:flex items-center gap-2 px-4 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold hover:bg-zinc-800 transition-all disabled:opacity-50"
+            >
+              {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-emerald-400" />}
+              {isGenerating ? 'Analyzing...' : 'Generate AI Narrative'}
+            </button>
+            <button 
+              onClick={onClose}
+              className="p-3 bg-zinc-100 text-zinc-500 rounded-full hover:bg-zinc-200 hover:text-zinc-900 transition-all"
+            >
+              <X className="w-6 h-6" />
+            </button>
+          </div>
         </div>
 
         {/* Dashboard Content */}
         <div className="flex-1 p-6 md:p-8 space-y-8 overflow-y-auto custom-scrollbar">
+          {/* AI Insight Section (Visible if generated or generating) */}
+          {(aiInsight || isGenerating) && (
+            <div className="relative group bg-gradient-to-br from-emerald-600 to-teal-700 rounded-[2rem] p-8 text-white shadow-xl overflow-hidden reveal active">
+              <div className="absolute top-0 right-0 p-8 opacity-10">
+                <BrainCircuit className="w-32 h-32" />
+              </div>
+              <div className="relative z-10 space-y-4">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-emerald-200" />
+                  <span className="text-xs font-black uppercase tracking-widest text-emerald-100">AI-Powered Executive Summary</span>
+                </div>
+                {isGenerating ? (
+                  <div className="space-y-3">
+                    <div className="h-4 w-3/4 animate-shimmer rounded-full opacity-20"></div>
+                    <div className="h-4 w-1/2 animate-shimmer rounded-full opacity-20"></div>
+                    <div className="h-4 w-2/3 animate-shimmer rounded-full opacity-20"></div>
+                  </div>
+                ) : (
+                  <div className="prose prose-invert max-w-none">
+                    <p className="text-emerald-50 leading-relaxed font-medium whitespace-pre-line">
+                      {aiInsight}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Quick Stats */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {[
